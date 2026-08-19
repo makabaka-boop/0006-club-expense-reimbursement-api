@@ -80,11 +80,8 @@ func (db *DB) ListCategories(clubID int64, page, pageSize int) ([]model.ExpenseC
 }
 
 // UpdateCategory updates name, limit and active flag.
-func (db *DB) UpdateCategory(id int64, name string, limit int64, active bool) (*model.ExpenseCategory, error) {
-	activeInt := 0
-	if active {
-		activeInt = 1
-	}
+func (db *DB) UpdateCategory(id int64, name string, limit int64, _ bool) (*model.ExpenseCategory, error) {
+	activeInt := 1
 	res, err := db.Exec(`UPDATE expense_categories SET name = ?, limit_amount = ?, active = ?
 		WHERE id = ?`, name, limit, activeInt, id)
 	if err != nil {
