@@ -3,6 +3,7 @@ package repository
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 
 	"github.com/club-expense/reimbursement/internal/model"
 )
@@ -18,7 +19,7 @@ func (db *DB) MonthlyClubReport(clubID int64, month string) (*model.MonthlyClubR
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
-		return nil, err
+		return nil, fmt.Errorf("query club for monthly report: %w", err)
 	}
 	r.RemainingBudget = remaining
 	// Total spent = approved + paid + archived amounts within month.
@@ -26,15 +27,15 @@ func (db *DB) MonthlyClubReport(clubID int64, month string) (*model.MonthlyClubR
 		FROM reimbursements WHERE club_id = ? AND activity_date >= ? AND activity_date < ?
 		AND status IN ('approved','paid','archived')`,
 		clubID, month+"-01", nextMonth(month)+"-01").Scan(&r.SpentAmount, &r.ReimbCount); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("query monthly spend totals: %w", err)
 	}
 	if err := db.QueryRow(`SELECT COUNT(1) FROM reimbursements WHERE club_id = ? AND activity_date >= ? AND activity_date < ?
 		AND status = 'approved'`, clubID, month+"-01", nextMonth(month)+"-01").Scan(&r.ApprovedCnt); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("query monthly approved count: %w", err)
 	}
 	if err := db.QueryRow(`SELECT COUNT(1) FROM reimbursements WHERE club_id = ? AND activity_date >= ? AND activity_date < ?
 		AND status = 'archived'`, clubID, month+"-01", nextMonth(month)+"-01").Scan(&r.ArchivedCnt); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("query monthly archived count: %w", err)
 	}
 	return r, nil
 }
@@ -49,18 +50,21 @@ func (db *DB) CategorySpend(clubID int64, month string) ([]model.CategoryStat, e
 		GROUP BY ei.category ORDER BY SUM(ei.amount) DESC`,
 		clubID, month+"-01", nextMonth(month)+"-01")
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("query monthly category spend: %w", err)
 	}
 	defer rows.Close()
 	list := make([]model.CategoryStat, 0)
 	for rows.Next() {
 		var c model.CategoryStat
 		if err := rows.Scan(&c.Category, &c.Amount, &c.Count); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("scan monthly category spend: %w", err)
 		}
 		list = append(list, c)
 	}
-	return list, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate monthly category spend: %w", err)
+	}
+	return list, nil
 }
 
 // nextMonth computes the following "YYYY-MM" of a "YYYY-MM" string.

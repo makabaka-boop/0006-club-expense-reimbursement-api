@@ -64,10 +64,16 @@ func NewReportService(repo *repository.DB) *ReportService {
 
 // MonthlyReport returns a club's monthly spend report with category breakdown.
 func (s *ReportService) MonthlyReport(clubID int64, month string) (*model.ClubReport, error) {
-	head, _ := s.Repo.MonthlyClubReport(clubID, month)
+	head, err := s.Repo.MonthlyClubReport(clubID, month)
+	if err != nil {
+		return nil, errcode.Internal("月度报表头条统计查询失败")
+	}
 	cats, err := s.Repo.CategorySpend(clubID, month)
 	if err != nil {
-		return nil, err
+		return nil, errcode.Internal("月度报表分类统计查询失败")
+	}
+	if head == nil {
+		return nil, errcode.NotFound("社团不存在")
 	}
 	return &model.ClubReport{
 		MonthlyClubReport: *head,
