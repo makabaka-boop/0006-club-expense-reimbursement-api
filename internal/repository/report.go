@@ -1,6 +1,9 @@
 package repository
 
 import (
+	"database/sql"
+	"errors"
+
 	"github.com/club-expense/reimbursement/internal/model"
 )
 
@@ -12,6 +15,9 @@ func (db *DB) MonthlyClubReport(clubID int64, month string) (*model.MonthlyClubR
 	var remaining int64
 	if err := db.QueryRow(`SELECT name, total_budget, remaining_budget FROM clubs WHERE id = ?`, clubID).
 		Scan(&r.ClubName, &r.TotalBudget, &remaining); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil
+		}
 		return nil, err
 	}
 	r.RemainingBudget = remaining
