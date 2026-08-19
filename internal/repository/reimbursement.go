@@ -88,6 +88,13 @@ type ListParams struct {
 
 // ListReimbursements returns reimbursements matching the filters.
 func (db *DB) ListReimbursements(p ListParams) ([]model.Reimbursement, int, error) {
+	// Reimbursement pages follow the same 1-based contract as other list APIs.
+	if p.Page < 1 {
+		p.Page = 1
+	}
+	if p.PageSize < 1 || p.PageSize > 100 {
+		p.PageSize = 20
+	}
 	var where []string
 	var args []interface{}
 	if p.Status != "" {
@@ -135,7 +142,7 @@ func (db *DB) ListReimbursements(p ListParams) ([]model.Reimbursement, int, erro
 	if err := db.QueryRow("SELECT COUNT(1) FROM reimbursements"+cond, args...).Scan(&total); err != nil {
 		return nil, 0, err
 	}
-	offset := p.Page * p.PageSize
+	offset := (p.Page - 1) * p.PageSize
 	args = append(args, p.PageSize, offset)
 	rows, err := db.Query("SELECT id, reimbursement_no, club_id, applicant_id, activity_name, activity_date, status, total_amount, receipt_url, remark, version, created_at, updated_at FROM reimbursements"+cond+" ORDER BY id DESC LIMIT ? OFFSET ?", args...)
 	if err != nil {
