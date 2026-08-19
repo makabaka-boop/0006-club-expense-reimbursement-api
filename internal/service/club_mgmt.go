@@ -102,6 +102,9 @@ func (s *ClubMgmtService) Freeze(clubID, operatorID, amount int64, reason string
 	}
 	log, err := s.Repo.BudgetOperation(clubID, operatorID, model.BudgetOpFreeze, amount, reason)
 	if err != nil {
+		if errors.Is(err, repository.ErrInsufficientBudget) {
+			return nil, errcode.FreezeBudgetExceeded()
+		}
 		return nil, ApplyError(err)
 	}
 	return log, nil

@@ -44,6 +44,16 @@ func Unprocessable(msg string) *CodeError {
 	return New(422, CodeUnprocessable, msg)
 }
 
+// ReimbursementBudgetExceeded reports an approval-time budget constraint.
+func ReimbursementBudgetExceeded() *CodeError {
+	return Unprocessable("报销金额超过社团剩余预算")
+}
+
+// FreezeBudgetExceeded reports a budget freeze that exceeds available funds.
+func FreezeBudgetExceeded() *CodeError {
+	return Unprocessable("冻结金额超过社团剩余预算")
+}
+
 func Internal(msg string) *CodeError {
 	return New(500, CodeInternal, msg)
 }

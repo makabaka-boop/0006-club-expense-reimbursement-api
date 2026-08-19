@@ -48,6 +48,8 @@ func (s *Service) requireRole(clubID, memberID int64, roles ...string) error {
 // ApplyError normalizes a repository error into a domain code error.
 func ApplyError(err error) error {
 	switch {
+	case errors.Is(err, repository.ErrInsufficientBudget):
+		return errcode.ReimbursementBudgetExceeded()
 	case errors.Is(err, repository.ErrVersionConflict):
 		return errcode.Conflict("并发冲突或资源状态已变化")
 	default:
