@@ -48,7 +48,7 @@ func (h *ReimbursementHandler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := repository.ListParams{
-		Page:         queryInt(r, "page", 1),
+		Page:         queryInt(r, "page", 0),
 		PageSize:     queryInt(r, "page_size", 20),
 		Status:       status,
 		ClubID:       queryInt64(r, "club_id", 0),
@@ -57,8 +57,8 @@ func (h *ReimbursementHandler) List(w http.ResponseWriter, r *http.Request) {
 		DateFrom:     dateFrom,
 		DateTo:       dateTo,
 	}
-	if p.Page < 1 {
-		p.Page = 1
+	if p.Page < 0 {
+		p.Page = 0
 	}
 	if p.PageSize < 1 || p.PageSize > 100 {
 		p.PageSize = 20
