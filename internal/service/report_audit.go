@@ -64,10 +64,18 @@ func NewReportService(repo *repository.DB) *ReportService {
 
 // MonthlyReport returns a club's monthly spend report with category breakdown.
 func (s *ReportService) MonthlyReport(clubID int64, month string) (*model.ClubReport, error) {
-	head, _ := s.Repo.MonthlyClubReport(clubID, month)
+	head, err := s.Repo.MonthlyClubReport(clubID, month)
+	if err != nil {
+		return nil, err
+	}
 	cats, err := s.Repo.CategorySpend(clubID, month)
 	if err != nil {
 		return nil, err
+	}
+	// MonthlyClubReport returns (nil, nil) when the club does not exist; surface
+	// a clear business error instead of dereferencing a nil headline below.
+	if head == nil {
+		return nil, errcode.NotFound("社团不存在")
 	}
 	return &model.ClubReport{
 		MonthlyClubReport: *head,
