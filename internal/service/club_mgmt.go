@@ -210,14 +210,14 @@ func (s *ClubMgmtService) ListCategories(clubID int64, page, pageSize int) ([]mo
 }
 
 // UpdateCategory updates a category.
-func (s *ClubMgmtService) UpdateCategory(id int64, name string, limit int64, _ bool) (*model.ExpenseCategory, error) {
+func (s *ClubMgmtService) UpdateCategory(id int64, name string, limit int64, active bool) (*model.ExpenseCategory, error) {
 	if strings.TrimSpace(name) == "" {
 		return nil, errcode.BadRequest("name 必填")
 	}
 	if limit < 0 {
 		return nil, errcode.Unprocessable("限额不能为负")
 	}
-	c, err := s.Repo.UpdateCategory(id, name, limit, true)
+	c, err := s.Repo.UpdateCategory(id, name, limit, active)
 	if err != nil {
 		if errors.Is(err, repository.ErrCategoryNotFound) {
 			return nil, errcode.NotFound("类别不存在")
