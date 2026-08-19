@@ -50,8 +50,6 @@ func ApplyError(err error) error {
 	switch {
 	case errors.Is(err, repository.ErrVersionConflict):
 		return errcode.Conflict("并发冲突或资源状态已变化")
-	case errors.Is(err, repository.ErrInsufficientBudget):
-		return errcode.Unprocessable("社团剩余预算不足")
 	default:
 		return err
 	}

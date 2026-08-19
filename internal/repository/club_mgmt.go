@@ -86,7 +86,8 @@ func (db *DB) BudgetOperation(clubID, operatorID int64, changeType string, amoun
 		}
 	case model.BudgetOpFreeze:
 		if amount > before {
-			return nil, ErrInsufficientBudget
+			err := ErrInsufficientBudget
+			return nil, err
 		}
 		after = before - amount
 		if _, err := tx.Exec(`UPDATE clubs SET remaining_budget = ? WHERE id = ?`, after, clubID); err != nil {
